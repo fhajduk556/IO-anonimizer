@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anonimizator multimediów</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Przejdź do treści</a>
+  <header class="topbar" id="topbar" hidden>
+    <div class="brand" aria-hidden="true">Anonimizator</div>
+    <nav id="nav" aria-label="Menu główne"></nav>
+    <div class="userbox" id="userbox"></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

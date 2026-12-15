@@ -1,0 +1,63 @@
+# Wdrożenie on-premise: aplikacja (GPU) + serwer RTSP + TLS (Caddy). Wymaga NVIDIA Container Toolkit.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      FORWARDED_ALLOW_IPS: "*"   # adres klienta z nagłówków Caddy (dziennik audytu)
+      ANON_RTSP_SERVER: rtsp://mediamtx:8554
+      ANON_RTSP_PUBLISH_USER: ${RTSP_PUBLISH_USER:-anon_publisher}
+      ANON_RTSP_PUBLISH_PASS: ${RTSP_PUBLISH_PASS:?ustaw RTSP_PUBLISH_PASS w pliku .env}
+      ANON_RTSP_READ_USER: ${RTSP_READ_USER:-odbiorca}
+      ANON_RTSP_READ_PASS: ${RTSP_READ_PASS:?ustaw RTSP_READ_PASS w pliku .env}
+      ANON_MASTER_KEY_FILE: /run/secrets/master_key
+    secrets: [master_key]
+    volumes:
+      - data:/data
+      - models:/models
+    shm_size: "16gb"          # dane robocze (odszyfrowane) tylko w RAM
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu, video, compute, utility]
+    networks: [internal]
+
+  mediamtx:
+    image: bluenviron/mediamtx:1
+    restart: unless-stopped
+    volumes:
+      - ./deploy/mediamtx.yml:/mediamtx.yml:ro
+    environment:
+      MTX_AUTHINTERNALUSERS_0_USER: ${RTSP_PUBLISH_USER:-anon_publisher}
+      MTX_AUTHINTERNALUSERS_0_PASS: ${RTSP_PUBLISH_PASS:?ustaw RTSP_PUBLISH_PASS w pliku .env}
+      MTX_AUTHINTERNALUSERS_1_USER: ${RTSP_READ_USER:-odbiorca}
+      MTX_AUTHINTERNALUSERS_1_PASS: ${RTSP_READ_PASS:?ustaw RTSP_READ_PASS w pliku .env}
+    ports:
+      - "8554:8554"           # RTSP dla odbiorców (wymaga loginu i hasła)
+    networks: [internal]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    networks: [internal]
+
+secrets:
+  master_key:
+    file: ${MASTER_KEY_FILE:-./secrets/master.key}   # poza wolumenem z bazą (openssl rand -out secrets/master.key 32)
+
+volumes:
+  data:
+  models:
+  caddy:
+
+networks:
+  internal:

@@ -1,0 +1,35 @@
+# Serwer WWW i bezpieczeństwo
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+sqlalchemy>=2.0
+argon2-cffi>=23.1
+pyotp>=2.9
+qrcode[pil]>=7.4
+cryptography>=42
+
+# Obraz (OpenCV + ONNX Runtime na CUDA)
+numpy>=1.26
+scipy>=1.12
+opencv-python>=4.10
+onnxruntime-gpu[cuda,cudnn]>=1.20
+
+# Dźwięk: ASR (Whisper / CTranslate2 na CUDA), diaryzacja, modyfikacja głosu, NER
+faster-whisper>=1.1
+ctranslate2>=4.5
+sherpa-onnx>=1.10
+praat-parselmouth>=0.4.4
+spacy>=3.7
+soundfile>=0.12
+
+# Transmisje i wideo
+av>=12
+
+# Monitoring GPU
+psutil>=5.9
+nvidia-ml-py>=12
+
+# Testy i pomiar jakości (WER)
+pytest>=8
+httpx>=0.27
+jiwer>=3.0

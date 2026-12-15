@@ -1,0 +1,30 @@
+# Serwer RTSP dla zanonimizowanych transmisji (WF-41, NF-17).
+# Publikować może tylko system, odbierać – odbiorca z hasłem. Zmień hasła przed wdrożeniem
+# (muszą być zgodne ze zmiennymi ANON_RTSP_* aplikacji).
+logLevel: warn
+rtsp: yes
+rtspAddress: :8554
+rtspTransports: [tcp, udp]
+rtmp: no
+hls: no
+webrtc: no
+srt: no
+api: no
+
+authMethod: internal
+authInternalUsers:
+  - user: anon_publisher
+    pass: zmien-to-haslo-publikacji
+    ips: []
+    permissions:
+      - action: publish
+      - action: read
+  - user: odbiorca
+    pass: zmien-to-haslo-odbioru
+    ips: []
+    permissions:
+      - action: read
+        path: anon
+
+paths:
+  all_others:

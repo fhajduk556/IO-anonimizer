@@ -1,0 +1,27 @@
+# środowisko i pamięć podręczna
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log
+
+# dane produkcyjne: baza, klucz główny, sejf, pliki robocze – nigdy do repozytorium
+data/
+work/
+secrets/
+.env
+
+# pobierane przez setup.ps1
+models/
+tools/ffmpeg/
+tools/mediamtx/
+
+# artefakty testów (e2e_state.json zawiera hasła i sekrety TOTP kont testowych)
+testdata/e2e_state.json
+testdata/wynik_*
+testdata/audit*/
+testdata/bench*
+testdata/live_preview.jpg
+testdata/a16.wav
+testdata/speech.wav
+testdata/*.onnx

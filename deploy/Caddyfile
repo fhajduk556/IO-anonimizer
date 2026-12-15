@@ -1,0 +1,28 @@
+# TLS 1.2+ (NF-17). Dla sieci wewnętrznej Caddy wystawia certyfikat z własnego CA;
+# przy domenie publicznej zamień "tls internal" na adres e-mail lub własny certyfikat.
+{
+	servers {
+		protocols h1 h2
+	}
+}
+
+anonimizator.local, localhost {
+	tls internal {
+		protocols tls1.2 tls1.3
+	}
+	header Strict-Transport-Security "max-age=31536000"
+	encode zstd gzip
+	request_body {
+		max_size 20GB
+	}
+	reverse_proxy app:8000 {
+		transport http {
+			read_timeout 1h
+			write_timeout 1h
+		}
+	}
+}
+
+http:// {
+	redir https://{host}{uri} permanent
+}
